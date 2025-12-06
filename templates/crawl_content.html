@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深度采集内容管理 - 智能瞭望系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div id="loader" class="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">系统加载中...</div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="dashboard-container">
+        <!-- 顶部导航栏 -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1><i class="fas fa-search"></i> 智能瞭望数据分析处理系统</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <i class="fas fa-user-circle user-avatar"></i>
+                    <span class="welcome">欢迎, {{ username }}</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出</a>
+            </div>
+        </header>
+        
+        <!-- 主要内容区域 -->
+        <main class="dashboard-main">
+            <!-- 左侧菜单栏 -->
+            <aside class="dashboard-sidebar" id="sidebar">
+                <div class="sidebar-logo">
+                    <i class="fas fa-search"></i>
+                    <span class="logo-text">瞭望系统</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-home nav-icon"></i>
+                                <span class="nav-text">首页</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-database nav-icon"></i>
+                                <span class="nav-text">数据仓库</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-cogs nav-icon"></i>
+                                <span class="nav-text">规则库管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="{{ url_for('crawl_content_management') }}" class="nav-link">
+                                <i class="fas fa-file-alt nav-icon"></i>
+                                <span class="nav-text">深采内容管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-file-alt nav-icon"></i>
+                                <span class="nav-text">报告生成</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-cog nav-icon"></i>
+                                <span class="nav-text">设置</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="system-info">
+                        <i class="fas fa-server"></i>
+                        <span>系统版本: 1.0.0</span>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- 右侧内容区域 -->
+            <section class="dashboard-content">
+                <!-- 页面标题 -->
+                <div class="page-header">
+                    <h1><i class="fas fa-file-alt"></i> 深度采集内容管理</h1>
+                    <div class="breadcrumb">
+                        <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> 首页</a>
+                        <span>/</span>
+                        <span>深采内容管理</span>
+                    </div>
+                </div>
+
+                <!-- 搜索和筛选区域 -->
+                <div class="filter-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-filter"></i> 筛选条件</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="filter-form">
+                                <div class="form-group">
+                                    <input type="text" id="searchKeyword" placeholder="搜索标题或内容" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="searchDomain" placeholder="域名筛选" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <select id="statusFilter" class="form-control">
+                                        <option value="">全部状态</option>
+                                        <option value="pending">待处理</option>
+                                        <option value="success">成功</option>
+                                        <option value="failed">失败</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <input type="date" id="dateFilter" class="form-control">
+                                </div>
+                                <button id="searchBtn" class="search-btn btn btn-primary">
+                                    <i class="fas fa-search"></i> 搜索
+                                </button>
+                                <button id="resetBtn" class="reset-btn btn btn-secondary">
+                                    <i class="fas fa-redo"></i> 重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 内容列表区域 -->
+                <div class="content-section">
+                    <div class="card">
+                        <div class="card-header card-header-actions">
+                            <h2><i class="fas fa-list"></i> 深度采集内容列表</h2>
+                            <div class="content-actions">
+                                <button id="selectAllContentBtn" class="action-btn btn btn-secondary">
+                                    <i class="fas fa-check-square"></i> 全选
+                                </button>
+                                <button id="deleteSelectedBtn" class="action-btn btn btn-danger" disabled>
+                                    <i class="fas fa-trash"></i> 批量删除
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="contentList" class="content-list">
+                                <!-- 内容列表将通过JavaScript动态加载 -->
+                                <div class="no-data">
+                                    <i class="fas fa-file-alt"></i>
+                                    <p>暂无深度采集内容</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 内容预览模态框 -->
+    <div id="contentPreviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>深度采集内容预览</h3>
+                <button class="modal-close" id="previewClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-info">
+                    <div class="info-item">
+                        <label>标题:</label>
+                        <span id="previewTitle"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>域名:</label>
+                        <span id="previewDomain"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>URL:</label>
+                        <span id="previewUrl"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>采集时间:</label>
+                        <span id="previewCreatedAt"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>状态:</label>
+                        <span id="previewStatus"></span>
+                    </div>
+                </div>
+                <div class="preview-content">
+                    <label>内容:</label>
+                    <div id="previewContent" class="content-text"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="previewCloseBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>确认删除</h3>
+                <button class="modal-close" id="deleteClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage">确定要删除选中的内容吗？此操作不可恢复。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="deleteCancelBtn">取消</button>
+                <button class="btn btn-danger" id="deleteConfirmBtn">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载脚本 -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 隐藏加载动画
+            document.getElementById('loader').style.display = 'none';
+            
+            // 加载深度采集内容
+            loadCrawlContent();
+            
+            // 绑定事件监听器
+            bindEvents();
+        });
+
+        // 绑定事件监听器
+        function bindEvents() {
+            // 搜索按钮
+            document.getElementById('searchBtn').addEventListener('click', loadCrawlContent);
+            
+            // 重置按钮
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                document.getElementById('searchKeyword').value = '';
+                document.getElementById('searchDomain').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('dateFilter').value = '';
+                loadCrawlContent();
+            });
+            
+            // 全选按钮
+            document.getElementById('selectAllContentBtn').addEventListener('click', toggleSelectAll);
+            
+            // 批量删除按钮
+            document.getElementById('deleteSelectedBtn').addEventListener('click', showDeleteConfirm);
+            
+            // 模态框关闭按钮
+            document.getElementById('previewClose').addEventListener('click', closePreviewModal);
+            document.getElementById('previewCloseBtn').addEventListener('click', closePreviewModal);
+            document.getElementById('deleteClose').addEventListener('click', closeDeleteModal);
+            document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
+            document.getElementById('deleteConfirmBtn').addEventListener('click', deleteSelectedContent);
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                const previewModal = document.getElementById('contentPreviewModal');
+                const deleteModal = document.getElementById('deleteConfirmModal');
+                
+                if (event.target === previewModal) {
+                    closePreviewModal();
+                }
+                if (event.target === deleteModal) {
+                    closeDeleteModal();
+                }
+            });
+        }
+
+        // 加载深度采集内容
+        function loadCrawlContent() {
+            const keyword = document.getElementById('searchKeyword').value;
+            const domain = document.getElementById('searchDomain').value;
+            const status = document.getElementById('statusFilter').value;
+            const date = document.getElementById('dateFilter').value;
+            
+            fetch(`/api/crawl_content?keyword=${encodeURIComponent(keyword)}&domain=${encodeURIComponent(domain)}&status=${encodeURIComponent(status)}&date=${encodeURIComponent(date)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderContentList(data.data);
+                    } else {
+                        showError('加载失败: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('网络错误，请稍后重试');
+                });
+        }
+
+        // 渲染内容列表
+        function renderContentList(contentList) {
+            const container = document.getElementById('contentList');
+            
+            if (!contentList || contentList.length === 0) {
+                container.innerHTML = `
+                    <div class="no-data">
+                        <i class="fas fa-file-alt"></i>
+                        <p>暂无深度采集内容</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = contentList.map(content => `
+                <div class="content-item" data-id="${content.id}">
+                    <div class="content-checkbox">
+                        <input type="checkbox" class="content-check" data-id="${content.id}">
+                    </div>
+                    <div class="content-info">
+                        <div class="content-title">${escapeHtml(content.title)}</div>
+                        <div class="content-meta">
+                            <span class="content-domain"><i class="fas fa-globe"></i> ${escapeHtml(content.domain)}</span>
+                            <span class="content-date"><i class="fas fa-calendar"></i> ${content.created_at}</span>
+                            <span class="content-status status-${content.status}">
+                                <i class="fas fa-circle"></i> ${getStatusText(content.status)}
+                            </span>
+                        </div>
+                        <div class="content-preview">${escapeHtml(content.content.substring(0, 200))}...</div>
+                    </div>
+                    <div class="content-actions">
+                        <button class="action-btn btn btn-info preview-btn" data-id="${content.id}">
+                            <i class="fas fa-eye"></i> 预览
+                        </button>
+                        <button class="action-btn btn btn-danger delete-btn" data-id="${content.id}">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 绑定单个删除按钮事件
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const contentId = this.getAttribute('data-id');
+                    showDeleteConfirm([contentId]);
+                });
+            });
+            
+            // 绑定预览按钮事件
+            document.querySelectorAll('.preview-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const contentId = this.getAttribute('data-id');
+                    previewContent(contentId);
+                });
+            });
+            
+            // 绑定复选框事件
+            document.querySelectorAll('.content-check').forEach(checkbox => {
+                checkbox.addEventListener('change', updateDeleteButtonState);
+            });
+        }
+
+        // 预览内容
+        function previewContent(contentId) {
+            fetch(`/api/crawl_content/${contentId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const content = data.data;
+                        document.getElementById('previewTitle').textContent = content.title;
+                        document.getElementById('previewDomain').textContent = content.domain;
+                        document.getElementById('previewUrl').textContent = content.url;
+                        document.getElementById('previewCreatedAt').textContent = content.created_at;
+                        document.getElementById('previewStatus').textContent = getStatusText(content.status);
+                        document.getElementById('previewContent').textContent = content.content;
+                        
+                        const modal = document.getElementById('contentPreviewModal');
+                        modal.style.display = 'block';
+                        setTimeout(() => {
+                            modal.classList.add('show');
+                        }, 10);
+                    } else {
+                        showError('加载失败: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('网络错误，请稍后重试');
+                });
+        }
+
+        // 关闭预览模态框
+        function closePreviewModal() {
+            const modal = document.getElementById('contentPreviewModal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // 关闭删除模态框
+        function closeDeleteModal() {
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+        }
+
+        // 显示删除确认
+        function showDeleteConfirm(contentIds = null) {
+            if (!contentIds) {
+                contentIds = getSelectedContentIds();
+            }
+            
+            if (contentIds.length === 0) {
+                showError('请选择要删除的内容');
+                return;
+            }
+            
+            const message = contentIds.length === 1 ? 
+                '确定要删除这条内容吗？此操作不可恢复。' : 
+                `确定要删除选中的 ${contentIds.length} 条内容吗？此操作不可恢复。`;
+            
+            document.getElementById('deleteMessage').textContent = message;
+            document.getElementById('deleteConfirmBtn').setAttribute('data-ids', contentIds.join(','));
+            document.getElementById('deleteConfirmModal').style.display = 'block';
+        }
+
+        // 删除选中的内容
+        function deleteSelectedContent() {
+            const contentIds = this.getAttribute('data-ids').split(',');
+            
+            fetch('/api/crawl_content/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ids: contentIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccess('删除成功');
+                    closeDeleteModal();
+                    loadCrawlContent(); // 重新加载列表
+                } else {
+                    showError('删除失败: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('网络错误，请稍后重试');
+            });
+        }
+
+        // 获取选中的内容ID
+        function getSelectedContentIds() {
+            const checkboxes = document.querySelectorAll('.content-check:checked');
+            return Array.from(checkboxes).map(checkbox => checkbox.getAttribute('data-id'));
+        }
+
+        // 全选/取消全选
+        function toggleSelectAll() {
+            const checkboxes = document.querySelectorAll('.content-check');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = !allChecked;
+            });
+            
+            updateDeleteButtonState();
+        }
+
+        // 更新删除按钮状态
+        function updateDeleteButtonState() {
+            const selectedCount = getSelectedContentIds().length;
+            const deleteBtn = document.getElementById('deleteSelectedBtn');
+            
+            deleteBtn.disabled = selectedCount === 0;
+            deleteBtn.textContent = `批量删除 (${selectedCount})`;
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待处理',
+                'success': '成功',
+                'failed': '失败'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 显示成功消息
+        function showSuccess(message) {
+            // 实现成功消息显示逻辑
+            console.log('Success:', message);
+        }
+
+        // 显示错误消息
+        function showError(message) {
+            // 实现错误消息显示逻辑
+            console.error('Error:', message);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+=== 多URL测试结果 ===
+
+测试URL: baidu
+✓ 成功
+  输入: baidu
+  实际请求: https://baidu.com
+  域名: baidu.com
+  标题: 百度一下，你就知道
+
+测试URL: google
+✗ 请求失败: HTTPSConnectionPool(host='google.com', port=443): Max retries exceeded with url: / (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x00000221F9038ED0>: Failed to resolve 'google.com' ([Errno 11001] getaddrinfo failed)"))
+
+测试URL: github
+✗ 请求失败: HTTPSConnectionPool(host='github.com', port=443): Read timed out. (read timeout=10)
+
+测试URL: bing
+✓ 成功
+  输入: bing
+  实际请求: https://bing.com
+  域名: bing.com
+  标题: 佛罗里达州的生命湿地
+

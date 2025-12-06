@@ -5,17 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智能瞭望数据分析处理系统 - 后台管理</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
+    <!-- 页面加载动画 -->
+    <div id="loader" class="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">系统加载中...</div>
+    </div>
+
+    <!-- 主容器 -->
     <div class="dashboard-container">
         <!-- 顶部导航栏 -->
         <header class="dashboard-header">
             <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
                 <h1><i class="fas fa-search"></i> 智能瞭望数据分析处理系统</h1>
             </div>
             <div class="header-right">
-                <span class="welcome">欢迎, {{ username }}</span>
+                <div class="user-info">
+                    <i class="fas fa-user-circle user-avatar"></i>
+                    <span class="welcome">欢迎, {{ username }}</span>
+                </div>
                 <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出</a>
             </div>
         </header>
@@ -23,59 +36,190 @@
         <!-- 主要内容区域 -->
         <main class="dashboard-main">
             <!-- 左侧菜单栏 -->
-            <aside class="dashboard-sidebar">
-                <nav>
+            <aside class="dashboard-sidebar" id="sidebar">
+                <div class="sidebar-logo">
+                    <i class="fas fa-search"></i>
+                    <span class="logo-text">瞭望系统</span>
+                </div>
+                <nav class="sidebar-nav">
                     <ul>
-                        <li class="active"><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> 首页</a></li>
-                        <li><a href="#data-repository"><i class="fas fa-database"></i> 数据仓库</a></li>
-                        <li><a href="#reports"><i class="fas fa-file-alt"></i> 报告生成</a></li>
-                        <li><a href="#settings"><i class="fas fa-cog"></i> 设置</a></li>
+                        <li class="nav-item active">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-home nav-icon"></i>
+                                <span class="nav-text">首页</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#data-repository" class="nav-link">
+                                <i class="fas fa-database nav-icon"></i>
+                                <span class="nav-text">数据仓库</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#rule-management" class="nav-link">
+                                <i class="fas fa-cogs nav-icon"></i>
+                                <span class="nav-text">规则库管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('crawl_content_management') }}" class="nav-link">
+                                <i class="fas fa-file-alt nav-icon"></i>
+                                <span class="nav-text">深采内容管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#reports" class="nav-link">
+                                <i class="fas fa-file-alt nav-icon"></i>
+                                <span class="nav-text">报告生成</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#settings" class="nav-link">
+                                <i class="fas fa-cog nav-icon"></i>
+                                <span class="nav-text">设置</span>
+                            </a>
+                        </li>
                     </ul>
                 </nav>
+                <div class="sidebar-footer">
+                    <div class="system-info">
+                        <i class="fas fa-server"></i>
+                        <span>系统版本: 1.0.0</span>
+                    </div>
+                </div>
             </aside>
             
             <!-- 右侧内容区域 -->
             <section class="dashboard-content">
+                <!-- 页面标题 -->
+                <div class="page-header">
+                    <h1>控制面板</h1>
+                    <div class="breadcrumb">
+                        <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> 首页</a>
+                        <span>/</span>
+                        <span>控制面板</span>
+                    </div>
+                </div>
+
                 <!-- 搜索功能区域 -->
                 <div class="search-section">
-                    <div class="search-box">
-                        <h2>百度搜索爬虫</h2>
-                        <div class="search-form">
-                            <input type="text" id="keyword" placeholder="请输入搜索关键词">
-                            <button id="crawlBtn" class="crawl-btn"><i class="fas fa-search"></i> 开始爬取</button>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-search"></i> 百度搜索爬虫</h2>
                         </div>
-                        <div id="searchStatus" class="search-status"></div>
+                        <div class="card-body">
+                            <div class="search-form">
+                                <div class="form-group">
+                                    <input type="text" id="keyword" placeholder="请输入搜索关键词" class="form-control">
+                                </div>
+                                <button id="crawlBtn" class="crawl-btn btn btn-primary">
+                                    <i class="fas fa-search"></i> 开始爬取
+                                </button>
+                            </div>
+                            <div id="searchStatus" class="search-status"></div>
+                        </div>
                     </div>
                 </div>
                 
                 <!-- 数据展示区域 -->
                 <div class="data-section">
-                    <div class="data-header">
-                        <h2>爬取结果</h2>
-                        <div class="data-actions">
-                            <button id="selectAllBtn" class="action-btn"><i class="fas fa-check-square"></i> 全选</button>
-                            <button id="saveSelectedBtn" class="action-btn primary"><i class="fas fa-save"></i> 批量保存</button>
+                    <div class="card">
+                        <div class="card-header card-header-actions">
+                            <h2><i class="fas fa-table"></i> 爬取结果</h2>
+                            <div class="data-actions">
+                                <button id="selectAllBtn" class="action-btn btn btn-secondary">
+                                    <i class="fas fa-check-square"></i> 全选
+                                </button>
+                                <button id="saveSelectedBtn" class="action-btn btn btn-success">
+                                    <i class="fas fa-save"></i> 批量保存
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div id="dataList" class="data-list">
-                        <!-- 爬取结果将通过JavaScript动态加载 -->
+                        <div class="card-body">
+                            <div id="dataList" class="data-list">
+                                <!-- 爬取结果将通过JavaScript动态加载 -->
+                                <div class="no-data">
+                                    <i class="fas fa-search"></i>
+                                    <p>请输入关键词开始爬取数据</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
                 <!-- 数据仓库区域 -->
                 <div id="data-repository" class="repository-section">
-                    <div class="repository-header">
-                        <h2>数据仓库</h2>
-                        <div class="repository-filters">
-                            <input type="text" id="repoKeyword" placeholder="关键词检索">
-                            <input type="date" id="repoDate">
-                            <button id="repoSearchBtn" class="search-btn"><i class="fas fa-search"></i> 搜索</button>
+                    <div class="card">
+                        <div class="card-header card-header-actions">
+                            <h2><i class="fas fa-database"></i> 数据仓库</h2>
+                            <div class="repository-filters">
+                                <div class="form-group">
+                                    <input type="text" id="repoKeyword" placeholder="关键词检索" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <input type="date" id="repoDate" class="form-control">
+                                </div>
+                                <button id="repoSearchBtn" class="search-btn btn btn-primary">
+                                    <i class="fas fa-search"></i> 搜索
+                                </button>
+                                <button id="crawlSelectedBtn" class="crawl-btn btn btn-success">
+                                    <i class="fas fa-download"></i> 批量采集
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="repoList" class="repo-list">
+                                <!-- 数据仓库内容将通过JavaScript动态加载 -->
+                                <div class="no-data">
+                                    <i class="fas fa-database"></i>
+                                    <p>暂无数据</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    
-                    <div id="repoList" class="repo-list">
-                        <!-- 数据仓库内容将通过JavaScript动态加载 -->
+                </div>
+                
+                <!-- 规则库管理区域 -->
+                <div id="rule-management" class="rule-management-section">
+                    <div class="card">
+                        <div class="card-header card-header-actions">
+                            <h2><i class="fas fa-cogs"></i> 规则库管理</h2>
+                            <div class="rule-actions">
+                                <button id="batchDeleteBtn" class="action-btn btn btn-danger" disabled>
+                                    <i class="fas fa-trash"></i> 批量删除
+                                </button>
+                                <button id="addRuleBtn" class="action-btn btn btn-primary">
+                                    <i class="fas fa-plus"></i> 新增规则
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="ruleList" class="rule-list">
+                                <!-- 规则列表将通过JavaScript动态加载 -->
+                                <div class="no-data">
+                                    <i class="fas fa-cogs"></i>
+                                    <p>暂无规则</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 深采内容管理区域 -->
+                <div id="details-management" class="details-management-section">
+                    <div class="card">
+                        <div class="card-header card-header-actions">
+                            <h2><i class="fas fa-file-alt"></i> 深采内容管理</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="detailsList" class="details-list">
+                                <!-- 深采内容将通过JavaScript动态加载 -->
+                                <div class="no-data">
+                                    <i class="fas fa-file-alt"></i>
+                                    <p>暂无深采内容</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -85,9 +229,110 @@
     <!-- 预览模态框 -->
     <div id="previewModal" class="modal">
         <div class="modal-content">
-            <span class="close">&times;</span>
-            <h3>数据预览</h3>
-            <div id="previewContent" class="preview-content"></div>
+            <div class="modal-header">
+                <h3><i class="fas fa-eye"></i> 数据预览</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent" class="preview-content"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeModal">关闭</button>
+                <button class="btn btn-primary" id="visitWebBtn">访问网页</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 嗅探任务窗口模态框 -->
+    <div id="sniffTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>嗅探任务</h3>
+                <span class="close" id="sniffTaskClose">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="task-status">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>正在嗅探URL...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 规则编辑确认模态框 -->
+    <div id="ruleEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑爬虫规则</h3>
+                <span class="close" id="ruleEditClose">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="ruleForm">
+                    <div class="form-group">
+                        <label for="ruleName">规则名称</label>
+                        <input type="text" id="ruleName" class="form-control" placeholder="请输入规则名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="domain">域名</label>
+                        <input type="text" id="domain" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="titleXpath">标题 XPath</label>
+                        <input type="text" id="titleXpath" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="contentXpath">内容 XPath</label>
+                        <input type="text" id="contentXpath" class="form-control">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="cancelSaveRule" class="btn btn-secondary">取消</button>
+                <button type="button" id="saveRule" class="btn btn-primary">保存规则</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 规则库管理编辑模态框 -->
+    <div id="ruleManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="ruleModalTitle">新增规则</h3>
+                <span class="close" id="ruleManagementClose">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="ruleManagementForm">
+                    <input type="hidden" id="ruleId" value="">
+                    <div class="form-group">
+                        <label for="newRuleName">规则名称</label>
+                        <input type="text" id="newRuleName" class="form-control" placeholder="请输入规则名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newRuleUrl">URL</label>
+                        <input type="text" id="newRuleUrl" class="form-control" placeholder="请输入URL" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newRuleTitleXpath">标题 XPath</label>
+                        <input type="text" id="newRuleTitleXpath" class="form-control" placeholder="请输入标题XPath">
+                    </div>
+                    <div class="form-group">
+                        <label for="newRuleContentXpath">内容 XPath</label>
+                        <input type="text" id="newRuleContentXpath" class="form-control" placeholder="请输入内容XPath">
+                    </div>
+                    <div class="form-group">
+                        <label for="newRuleDescription">描述</label>
+                        <textarea id="newRuleDescription" class="form-control" rows="3" placeholder="请输入规则描述"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="newRuleCategory">分类</label>
+                        <input type="text" id="newRuleCategory" class="form-control" placeholder="请输入分类">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="cancelRuleManagement" class="btn btn-secondary">取消</button>
+                <button type="button" id="submitRuleManagement" class="btn btn-primary">保存规则</button>
+            </div>
         </div>
     </div>
     

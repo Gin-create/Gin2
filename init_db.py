@@ -29,6 +29,34 @@ CREATE TABLE IF NOT EXISTS data_repository (
 )
 ''')
 
+# 创建爬虫规则表
+cursor.execute('''
+CREATE TABLE IF NOT EXISTS crawl_rules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    domain TEXT NOT NULL,
+    title_xpath TEXT NOT NULL,
+    content_xpath TEXT NOT NULL,
+    headers TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)
+''')
+
+# 创建采集详细内容表
+cursor.execute('''
+CREATE TABLE IF NOT EXISTS crawl_content (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    repository_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    url TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    crawled_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status TEXT NOT NULL,
+    FOREIGN KEY (repository_id) REFERENCES data_repository(id)
+)
+''')
+
 # 创建默认管理员用户
 admin_username = 'admin'
 admin_password = 'admin888'
